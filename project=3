@@ -1,0 +1,114 @@
+import random
+
+def display_board(board):
+    """Display the current game board"""
+    print("\n   |   |   ")
+    print(f" {board[0]} | {board[1]} | {board[2]} ")
+    print("||_")
+    print("   |   |   ")
+    print(f" {board[3]} | {board[4]} | {board[5]} ")
+    print("||_")
+    print("   |   |   ")
+    print(f" {board[6]} | {board[7]} | {board[8]} ")
+    print("   |   |   \n")
+
+def check_winner(board):
+    """Check if there's a winner"""
+    win_patterns = [
+        [0,1,2], [3,4,5], [6,7,8],  # Rows
+        [0,3,6], [1,4,7], [2,5,8],  # Columns
+        [0,4,8], [2,4,6]            # Diagonals
+    ]
+    
+    for pattern in win_patterns:
+        if board[pattern[0]] == board[pattern[1]] == board[pattern[2]] != ' ':
+            return board[pattern[0]]
+    return None
+
+def is_board_full(board):
+    """Check if the board is full"""
+    return ' ' not in board
+
+def get_available_moves(board):
+    """Get list of available move positions"""
+    return [i for i, spot in enumerate(board) if spot == ' ']
+
+def player_move(board):
+    """Handle player's move with validation"""
+    while True:
+        try:
+            move = int(input("Enter your move (1-9): ")) - 1
+            if move < 0 or move > 8:
+                print("❌ Please enter a number between 1-9!")
+                continue
+            if board[move] != ' ':
+                print("❌ That position is already taken!")
+                continue
+            return move
+        except ValueError:
+            print("❌ Please enter a valid number!")
+
+def computer_move(board):
+    """Generate computer move using random selection"""
+    available = get_available_moves(board)
+    return random.choice(available)
+
+def play_tic_tac_toe():
+    """Main game loop for Tic-Tac-Toe"""
+    print("🎮 Welcome to Tic-Tac-Toe!")
+    print("You are 'X' and computer is 'O'")
+    print("Positions are numbered 1-9:")
+    print(" 1 | 2 | 3 ")
+    print("||_")
+    print(" 4 | 5 | 6 ")
+    print("||_")
+    print(" 7 | 8 | 9 ")
+    print()
+    
+    while True:
+        # Initialize game
+        board = [' '] * 9
+        current_player = 'X'  # Player starts first
+        
+        while True:
+            display_board(board)
+            
+            if current_player == 'X':
+                # Player's turn
+                print("Your turn!")
+                move = player_move(board)
+                board[move] = 'X'
+            else:
+                # Computer's turn
+                print("Computer's turn...")
+                move = computer_move(board)
+                board[move] = 'O'
+                print(f"Computer chose position {move + 1}")
+            
+            # Check for winner
+            winner = check_winner(board)
+            if winner:
+                display_board(board)
+                if winner == 'X':
+                    print("🎉 Congratulations! You won!")
+                else:
+                    print("💻 Computer wins! Better luck next time!")
+                break
+            
+            # Check for draw
+            if is_board_full(board):
+                display_board(board)
+                print("🤝 It's a draw!")
+                break
+            
+            # Switch players
+            current_player = 'O' if current_player == 'X' else 'X'
+        
+        # Ask for replay
+        replay = input("\nPlay again? (y/n): ").lower()
+        if replay != 'y':
+            print("Thanks for playing! 👋")
+            break
+
+if _name_ == "_main_":
+    play_tic_tac_toe()
